@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Topics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <main class="dashboard-grid">
+      <!-- Left: Vertical Spinner -->
+      <section class="card spinner-card" aria-label="Vertical topic spinner">
+        <div class="card-header">
+          <button id="themeToggle" class="theme-toggle" type="button" aria-label="Toggle dark and light theme" title="Switch theme">
+            <span class="toggle-pill" aria-hidden="true">
+              <span class="toggle-knob" id="toggleKnob">🌙</span>
+            </span>
+            <span id="themeLabel">Dark</span>
+          </button>
+
+          <div class="reel-meta">
+            <span class="status-dot loading" id="statusDot" title="Live API status"></span>
+            <span class="hint-text" id="poolCountText">0 live topics</span>
+          </div>
+        </div>
+
+        <div class="reel-shell" id="reelShell">
+          <div class="reel-viewport">
+            <div class="reel-track" id="reelTrack"></div>
+            <div class="reel-lens" aria-hidden="true">
+              <span class="lens-arrow">▸</span>
+              <span class="lens-arrow">◂</span>
+            </div>
+          </div>
+
+          <div class="reel-overlay" id="reelOverlay">
+            <span id="overlayMessage" class="overlay-message">Fetching live topics from third-party APIs…</span>
+            <button id="retryFetchBtn" class="btn-ghost" type="button" style="display:none;">Retry API Fetch</button>
+          </div>
+        </div>
+
+        <div class="spin-controls">
+          <div class="spin-actions">
+            <button id="spinBtn" class="btn-spin" type="button" disabled>
+              <span class="spin-icon">⟳</span>
+              <span id="spinBtnText">Spin</span>
+            </button>
+            <button id="refreshPoolBtn" class="btn-ghost" type="button" title="Fetch fresh batch from APIs">
+              Refresh APIs
+            </button>
+            <button id="soundToggle" class="btn-ghost" type="button" title="Toggle spin sound and topic voice">
+              🔊 Sound
+            </button>
+          </div>
+          <span class="hint-text">Spacebar or click Spin</span>
+        </div>
+      </section>
+
+      <!-- Right: Landed Topic + Timer + History -->
+      <aside class="side-stack">
+        <!-- Landed Topic Card -->
+        <section class="card card-compact" aria-live="polite">
+          <div class="card-header">
+            <span class="card-title">Topic</span>
+          </div>
+
+          <div class="topic-badge-row" id="topicBadges">
+            <span class="badge" id="topicSourceBadge">Waiting for spin</span>
+            <span class="badge badge-secondary" id="topicTagBadge" style="display:none;"></span>
+          </div>
+
+          <h1 class="landed-title" id="landedTitle">Click Spin to pick a live topic</h1>
+
+          <details id="briefDetails" class="collapsible">
+            <summary class="collapsible-summary">
+              <span>Background &amp; link</span>
+              <span class="collapsible-chevron">▸</span>
+            </summary>
+            <div class="collapsible-body">
+              <p class="landed-summary" id="landedSummary">
+                Topics are fetched directly in real time from public third-party APIs—never from a preset list.
+              </p>
+              <a id="topicLink" class="topic-link" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">
+                Open reference source ↗
+              </a>
+            </div>
+          </details>
+        </section>
+
+        <!-- Impromptu Speech Timer -->
+        <section class="card card-compact">
+          <div class="card-header">
+            <span class="card-title">Timer</span>
+            <div class="timer-presets">
+              <button class="chip-btn active" data-seconds="60" type="button">1m</button>
+              <button class="chip-btn" data-seconds="120" type="button">2m</button>
+              <button class="chip-btn" data-seconds="180" type="button">3m</button>
+            </div>
+          </div>
+
+          <div class="timer-row">
+            <div class="timer-display" id="timerDisplay">01:00</div>
+            <div class="spin-actions">
+              <button id="timerStartBtn" class="btn-ghost" type="button">Start</button>
+              <button id="timerResetBtn" class="btn-ghost" type="button">Reset</button>
+            </div>
+          </div>
+
+          <div class="timer-progress-wrap">
+            <div class="timer-progress-bar" id="timerBar"></div>
+          </div>
+        </section>
+
+        <!-- Recent Spins (Collapsed by default) -->
+        <section class="card card-compact">
+          <details id="historyDetails" class="collapsible-card">
+            <summary class="card-header">
+              <span class="card-title">Recent Spins (<span id="historyCount">0</span>)</span>
+              <span class="collapsible-chevron">▸</span>
+            </summary>
+            <div class="history-toolbar">
+              <button id="clearHistoryBtn" class="btn-ghost btn-clear" type="button">Clear</button>
+            </div>
+            <div class="history-list" id="historyList">
+              <span class="empty-history">No topics spun yet.</span>
+            </div>
+          </details>
+        </section>
+      </aside>
+    </main>
+  </div>
+</body>
+</html>
