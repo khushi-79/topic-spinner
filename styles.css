@@ -292,12 +292,15 @@ html[data-theme="light"] .toggle-knob {
 .reel-item-title {
   min-width: 0;
   flex: 1;
-  font-size: 18px;
+  font-size: 16.5px;
   font-weight: 700;
+  line-height: 1.26;
   letter-spacing: -0.015em;
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
   color: var(--text);
 }
 
@@ -680,9 +683,8 @@ details[open] > summary .collapsible-chevron {
   flex: 1;
   font-size: 13px;
   font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
 .history-item-src {
@@ -728,34 +730,37 @@ details[open] > summary .collapsible-chevron {
 
 @media (max-width: 600px) {
   :root {
-    --item-h: 56px;
+    --item-h: 74px;
     --visible-rows: 5;
   }
 
   .reel-shell {
-    min-height: calc(var(--item-h) * 5);
+    min-height: 370px;
+    height: 370px;
     flex: none;
     touch-action: none;
   }
 
   .reel-item {
-    padding: 0 14px;
-    gap: 10px;
+    padding: 0 22px;
+    gap: 8px;
   }
 
   .reel-item-title {
-    font-size: 15px;
+    font-size: 13.5px;
+    line-height: 1.26;
+    -webkit-line-clamp: 3;
+    text-align: center;
   }
 
   .reel-item-source {
-    font-size: 9.5px;
-    padding: 2px 7px;
+    display: none;
   }
 
   .reel-lens {
     left: 6px;
     right: 6px;
-    padding: 0 4px;
+    padding: 0 5px;
   }
 
   .spin-controls {
