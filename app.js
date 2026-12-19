@@ -1,8 +1,8 @@
 (() => {
   'use strict';
 
-  const VISIBLE_ROWS = 7;
-  const CENTER_SLOT = 3; // 7 visible rows: 0, 1, 2, [3], 4, 5, 6
+  let visibleRows = 7;
+  let centerSlot = 3; // Center slot within visible rows
   let itemHeight = 72;
 
   const dom = {
@@ -509,21 +509,38 @@
   }
 
   function syncReelMetrics() {
+    const computedRows = parseInt(
+      getComputedStyle(dom.reelShell).getPropertyValue('--visible-rows'),
+      10
+    );
+    visibleRows = Number.isFinite(computedRows) && computedRows >= 3 ? computedRows : 7;
+    centerSlot = Math.floor(visibleRows / 2);
+
     const shellH = dom.reelShell.clientHeight;
     if (!shellH) return;
-    itemHeight = Math.max(52, Math.floor(shellH / VISIBLE_ROWS));
+    itemHeight = Math.max(50, Math.floor(shellH / visibleRows));
     dom.reelShell.style.setProperty('--item-h', `${itemHeight}px`);
   }
 
   if (typeof ResizeObserver !== 'undefined') {
     new ResizeObserver(() => {
       if (!state.isSpinning) {
+        const prevRows = visibleRows;
         syncReelMetrics();
+        if (prevRows !== visibleRows && state.pool.length > 0) {
+          renderIdleTrack();
+        }
       }
     }).observe(dom.reelShell);
   } else {
     window.addEventListener('resize', () => {
-      if (!state.isSpinning) syncReelMetrics();
+      if (!state.isSpinning) {
+        const prevRows = visibleRows;
+        syncReelMetrics();
+        if (prevRows !== visibleRows && state.pool.length > 0) {
+          renderIdleTrack();
+        }
+      }
     });
   }
   syncReelMetrics();
@@ -532,12 +549,12 @@
     const centerTopic = state.currentTopic || state.pool[0];
     if (!centerTopic) return;
     syncReelMetrics();
-    const slots = Array.from({ length: VISIBLE_ROWS }, (_, idx) =>
-      idx === CENTER_SLOT ? centerTopic : pickRandomFromPool(centerTopic.title, centerTopic)
+    const slots = Array.from({ length: visibleRows }, (_, idx) =>
+      idx === centerSlot ? centerTopic : pickRandomFromPool(centerTopic.title, centerTopic)
     );
     dom.reelTrack.innerHTML = '';
     slots.forEach((topic, idx) => {
-      dom.reelTrack.appendChild(createReelItem(topic, idx === CENTER_SLOT));
+      dom.reelTrack.appendChild(createReelItem(topic, idx === centerSlot));
     });
     dom.reelTrack.style.transform = 'translateY(0px)';
   }
@@ -562,13 +579,13 @@
     updatePoolCount();
 
     const totalItems = 29;
-    const targetIdx = 24; // Winner lands here; indices 25-27 pad the bottom rows
+    const targetIdx = 24; // Winner lands here; remaining items pad bottom rows
     const sequence = [];
 
-    // Keep visible top-to-bottom continuity at start (CENTER_SLOT is current center)
+    // Keep visible top-to-bottom continuity at start (centerSlot is current center)
     const startCenter = state.currentTopic || pickRandomFromPool(winner.title, winner);
     for (let i = 0; i < totalItems; i++) {
-      if (i === CENTER_SLOT) {
+      if (i === centerSlot) {
         sequence.push(startCenter);
       } else if (i === targetIdx) {
         sequence.push(winner);
@@ -579,7 +596,7 @@
 
     dom.reelTrack.innerHTML = '';
     sequence.forEach((topic, idx) => {
-      dom.reelTrack.appendChild(createReelItem(topic, idx === CENTER_SLOT));
+      dom.reelTrack.appendChild(createReelItem(topic, idx === centerSlot));
     });
     dom.reelTrack.style.transform = 'translateY(0px)';
 
@@ -593,10 +610,10 @@
       loadTopicsFromAPIs({ replacePool: false });
     }
 
-    const finalOffset = -(targetIdx - CENTER_SLOT) * itemHeight;
+    const finalOffset = -(targetIdx - centerSlot) * itemHeight;
     const duration = 2700;
     const startTime = performance.now();
-    let lastHighlighted = CENTER_SLOT;
+    let lastHighlighted = centerSlot;
 
     function frame(now) {
       const elapsed = now - startTime;
@@ -608,7 +625,7 @@
 
       const currentCenterIdx = Math.min(
         totalItems - 1,
-        Math.max(0, Math.round(-currentY / itemHeight) + CENTER_SLOT)
+        Math.max(0, Math.round(-currentY / itemHeight) + centerSlot)
       );
       if (currentCenterIdx !== lastHighlighted) {
         dom.reelTrack.children[lastHighlighted]?.classList.remove('is-center');
@@ -772,6 +789,36 @@
     dom.reelTrack.innerHTML = '';
     loadTopicsFromAPIs({ replacePool: true });
   });
+
+  /* ---------- Touch Swipe-to-Spin on Reel ---------- */
+  let touchStartY = null;
+  let touchStartX = null;
+
+  dom.reelShell.addEventListener(
+    'touchstart',
+    (e) => {
+      if (e.touches.length !== 1) return;
+      touchStartY = e.touches[0].clientY;
+      touchStartX = e.touches[0].clientX;
+    },
+    { passive: true }
+  );
+
+  dom.reelShell.addEventListener(
+    'touchend',
+    (e) => {
+      if (touchStartY === null || e.changedTouches.length !== 1) return;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      touchStartY = null;
+      touchStartX = null;
+
+      if (Math.abs(dy) > 28 && Math.abs(dy) > Math.abs(dx)) {
+        spinReel();
+      }
+    },
+    { passive: true }
+  );
 
   document.addEventListener('keydown', (e) => {
     if (e.code === 'Space' && !['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(document.activeElement?.tagName)) {

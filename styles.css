@@ -61,10 +61,17 @@ html[data-theme="light"] {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  overflow-x: hidden;
 }
 
 body {
   min-height: 100vh;
+  min-height: 100dvh;
   font-family: var(--font-sans);
   background-color: var(--bg);
   color: var(--text);
@@ -76,12 +83,21 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+button {
+  touch-action: manipulation;
+}
+
 .app {
   max-width: 1440px;
   width: 100%;
   min-height: 100vh;
+  min-height: 100dvh;
   margin: 0 auto;
-  padding: 14px 20px 18px;
+  padding:
+    max(14px, env(safe-area-inset-top))
+    max(20px, env(safe-area-inset-right))
+    max(18px, env(safe-area-inset-bottom))
+    max(20px, env(safe-area-inset-left));
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -274,6 +290,8 @@ html[data-theme="light"] .toggle-knob {
 }
 
 .reel-item-title {
+  min-width: 0;
+  flex: 1;
   font-size: 18px;
   font-weight: 700;
   letter-spacing: -0.015em;
@@ -305,7 +323,7 @@ html[data-theme="light"] .toggle-knob {
   position: absolute;
   left: 10px;
   right: 10px;
-  top: calc(var(--item-h) * 3);
+  top: calc(var(--item-h) * ((var(--visible-rows) - 1) / 2));
   height: var(--item-h);
   border-radius: 12px;
   background: var(--lens-bg);
@@ -658,6 +676,8 @@ details[open] > summary .collapsible-chevron {
 }
 
 .history-item-title {
+  min-width: 0;
+  flex: 1;
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
@@ -675,4 +695,123 @@ details[open] > summary .collapsible-chevron {
 .empty-history {
   font-size: 13px;
   color: var(--text-dim);
+}
+
+/* Mobile & Touch Responsive */
+@media (max-width: 840px) {
+  .app {
+    padding:
+      max(10px, env(safe-area-inset-top))
+      max(12px, env(safe-area-inset-right))
+      max(16px, env(safe-area-inset-bottom))
+      max(12px, env(safe-area-inset-left));
+    gap: 12px;
+  }
+
+  .dashboard-grid {
+    gap: 12px;
+  }
+
+  .card {
+    padding: 14px;
+    border-radius: var(--radius-md);
+  }
+
+  .card-compact {
+    padding: 12px 14px;
+  }
+
+  .reel-shell {
+    min-height: 290px;
+  }
+}
+
+@media (max-width: 600px) {
+  :root {
+    --item-h: 56px;
+    --visible-rows: 5;
+  }
+
+  .reel-shell {
+    min-height: calc(var(--item-h) * 5);
+    flex: none;
+    touch-action: none;
+  }
+
+  .reel-item {
+    padding: 0 14px;
+    gap: 10px;
+  }
+
+  .reel-item-title {
+    font-size: 15px;
+  }
+
+  .reel-item-source {
+    font-size: 9.5px;
+    padding: 2px 7px;
+  }
+
+  .reel-lens {
+    left: 6px;
+    right: 6px;
+    padding: 0 4px;
+  }
+
+  .spin-controls {
+    margin-top: 12px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .spin-actions {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .btn-spin {
+    flex: 1 1 100%;
+    justify-content: center;
+    min-height: 44px;
+    font-size: 15px;
+    padding: 10px 18px;
+  }
+
+  .spin-actions .btn-ghost {
+    flex: 1 1 calc(50% - 4px);
+    justify-content: center;
+    min-height: 38px;
+    font-size: 12px;
+  }
+
+  .spin-hint {
+    display: none;
+  }
+
+  .theme-toggle {
+    min-height: 34px;
+  }
+
+  .chip-btn {
+    padding: 6px 10px;
+    font-size: 11px;
+  }
+
+  .timer-row .btn-ghost {
+    min-height: 36px;
+    padding: 6px 14px;
+    font-size: 12px;
+  }
+
+  .landed-title {
+    font-size: 16px;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .spin-hint {
+    display: none;
+  }
 }
